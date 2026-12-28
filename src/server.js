@@ -20,6 +20,7 @@ import { Store } from './store.js';
 import { Users } from './users.js';
 import { KvmManager, probeKvm } from './kvms.js';
 import { ConsoleBridge } from './bridge.js';
+import { PortRenameError } from './kx/ports.js';
 import { version, revision, versionString } from './version.js';
 
 const PUBLIC = path.join(config.root, 'public');
@@ -256,7 +257,7 @@ async function api(req, res, pathname) {
     return send(res, 200, { kvms: kvms.all({ admin: s.user.admin }) });
   }
 
-  let m = /^\/api\/kvms\/([a-z0-9-]+)(?:\/(status|power|move))?$/.exec(pathname);
+  let m = /^\/api\/kvms\/([a-z0-9-]+)(?:\/(status|power|move|rename))?$/.exec(pathname);
   const kvmId = m?.[1];
   const action = m?.[2];
 
@@ -305,6 +306,15 @@ async function api(req, res, pathname) {
   if (m && !action && req.method === 'DELETE') {
     await kvms.remove(kvmId).catch(bad);
     return send(res, 200, { ok: true });
+  }
+
+  if (m && action === 'rename' && req.method === 'POST') {
+    const { portId, name } = await readJson(req);
+    if (typeof portId !== 'string' || typeof name !== 'string') throw new HttpError(400, 'portId and name required');
+    const port = await kvms.renamePort(kvmId, portId, name.trim()).catch((e) => {
+      throw new HttpError(e.status ?? (e instanceof PortRenameError ? 400 : 502), e.message);
+    });
+    return send(res, 200, { port });
   }
 
   if (m && action === 'move' && req.method === 'POST') {

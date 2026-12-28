@@ -332,6 +332,7 @@ function portCard(k, p) {
       el('button', { class: 'btn primary', disabled: !up, onclick: () => openConsole(k, p) }, icon('monitor'), 'Connect'),
       el('button', { class: 'btn', title: 'Open in new window', disabled: !up, onclick: () => openConsole(k, p, true) }, icon('open')),
       p.outlets > 0 ? el('button', { class: 'btn', title: 'Power', onclick: () => power(k, p) }, icon('power')) : null,
+      me.admin && p.renamable ? el('button', { class: 'btn', title: 'Rename', onclick: () => openRename(k, p) }, icon('pencil')) : null,
     ),
   );
 }
@@ -358,6 +359,40 @@ function power(k, p) {
   };
   dlg.showModal();
 }
+
+let renameTarget = null;
+
+function openRename(k, p) {
+  renameTarget = { k, p };
+  $('#rename-title').textContent = `Rename port ${p.number}`;
+  $('#rename-name').value = p.name;
+  $('#rename-error').textContent = '';
+  $('#rename-save').disabled = false;
+  $('#rename-dialog').showModal();
+  $('#rename-name').select();
+}
+
+$('#rename-cancel').addEventListener('click', () => $('#rename-dialog').close());
+
+$('#rename-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!renameTarget) return;
+  const { k, p } = renameTarget;
+  const name = $('#rename-name').value.trim();
+  if (name === p.name) return $('#rename-dialog').close();
+  $('#rename-error').textContent = '';
+  $('#rename-save').disabled = true;
+  try {
+    await api(`/api/kvms/${encodeURIComponent(k.id)}/rename`, { method: 'POST', body: { portId: p.id, name } });
+    $('#rename-dialog').close();
+    flash(`Renamed to ${name}`);
+    refreshKvm(k.id);
+  } catch (err) {
+    $('#rename-error').textContent = err.message;
+  } finally {
+    $('#rename-save').disabled = false;
+  }
+});
 
 // ------------------------------------------------------------- settings
 

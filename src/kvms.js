@@ -225,6 +225,17 @@ export class KvmManager {
     await web.powerOp(String(portId), op);
   }
 
+  async renamePort(id, portId, name) {
+    const web = await this.session(id);
+    const st = await web.status();
+    const port = st.ports.find((p) => p.id === String(portId));
+    if (!port) throw Object.assign(new Error('No such port'), { status: 404 });
+    const before = port.name;
+    const now = await web.renamePort(port, name);
+    this.log(`[${id}] renamed port ${port.number} "${before}" to "${now.name}"`);
+    return now;
+  }
+
   addBridge(id, bridge) {
     const s = this.#st(id);
     s.bridges.add(bridge);

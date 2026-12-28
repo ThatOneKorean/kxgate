@@ -37,6 +37,10 @@
         <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />
         <path d="M9 12l2 2 4-4" />
       </symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24">
+        <path d="M4 20h4L19 9l-4-4L4 16z" />
+        <path d="M13.5 6.5l4 4" />
+      </symbol>
     </svg>
 
     <!-- First run: create the administrator -->
@@ -174,6 +178,23 @@
         <div class="actions">
           <button class="btn" type="button" id="user-cancel">Cancel</button>
           <button class="btn primary" type="submit" id="user-save">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="rename-dialog">
+      <form id="rename-form" autocomplete="off">
+        <h3 id="rename-title">Rename target</h3>
+        <p>Changes the port name stored on the KVM, so it also shows in the KVM's own interface.</p>
+        <div class="field">
+          <label for="rename-name">Name</label>
+          <input class="input" id="rename-name" required maxlength="32" pattern="[ -~]*[!-~]" />
+        </div>
+        <p class="hint-text">Up to 32 characters: letters, digits, spaces and ASCII punctuation.</p>
+        <p class="error-text" id="rename-error" role="alert"></p>
+        <div class="actions">
+          <button class="btn" type="button" id="rename-cancel">Cancel</button>
+          <button class="btn primary" type="submit" id="rename-save">Rename</button>
         </div>
       </form>
     </dialog>

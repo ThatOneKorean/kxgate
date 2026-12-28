@@ -84,6 +84,7 @@ test('administrators manage users; users cannot change settings', async () => {
     ['POST', '/api/kvms/probe'],
     ['POST', '/api/kvms'],
     ['POST', '/api/users'],
+    ['POST', '/api/kvms/nope/rename'],
   ]) {
     assert.equal((await call(m, p, { cookie: viewer, body: m === 'GET' ? undefined : {} })).status, 403, `${m} ${p}`);
   }
