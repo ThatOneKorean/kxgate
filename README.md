@@ -58,7 +58,7 @@ Images are built for `linux/amd64` and `linux/arm64`. Tags:
 
 ### From source
 
-Requires Node.js 20 or newer.
+Requires Node.js 22 or newer.
 
 ```sh
 git clone https://github.com/ThatOneKorean/kxgate.git
@@ -204,7 +204,7 @@ node tools/e2e.js http://localhost:8080 <user> <pass> <kvmId> <portName> out.png
 ```
 
 **Branches:** work happens on `development`. `main` is protected: changes reach it by pull
-request, and CI has to pass first (lint, tests on Node 20/22/24, dependency audit, Docker
+request, and CI has to pass first (lint, tests on Node 22/24/26, dependency audit, Docker
 build and smoke test). Each push to `main` publishes `ghcr.io/thatonekorean/kxgate:latest`.
 
 ## Security
