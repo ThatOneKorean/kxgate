@@ -18,6 +18,19 @@ the KVM, so nothing else on your machine has to accept TLS 1.0.
 browser ──HTTPS / WSS──▶ KXGate ──TLS 1.0 · e-RIC RFB──▶ KX II / Dominion LX
 ```
 
+![Targets on a KVM tab](docs/screenshots/targets.png)
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/console.png" alt="Live console" /></td>
+    <td><img src="docs/screenshots/add-kvm.png" alt="Adding a KVM, with its certificate shown for confirmation" /></td>
+  </tr>
+  <tr>
+    <td align="center">Live console in the browser</td>
+    <td align="center">Adding a KVM: confirm and pin its certificate</td>
+  </tr>
+</table>
+
 ## Features
 
 - **Live console in a canvas.** It decodes Raritan's LRLE hardware video in every mode
@@ -76,6 +89,8 @@ npm start
 3. KXGate connects and shows the KVM's certificate. Confirm it, and from then on that
    certificate is pinned. KXGate signs in once to check the account, then saves the KVM.
    It appears as a tab.
+
+<img src="docs/screenshots/settings.png" alt="Settings page with KVMs, users and account" width="720" />
 
 ## Accounts and KVM logins
 
