@@ -1,6 +1,6 @@
 {
   "name": "kxgate",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Modern web console for Raritan KX II / Dominion LX KVM-over-IP switches. Native e-RIC RFB client: no Java, no TLS 1.0 in your browser.",
   "type": "module",
   "private": true,

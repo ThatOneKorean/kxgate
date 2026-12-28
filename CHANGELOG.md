@@ -6,6 +6,8 @@ released automatically as a GitHub release and as container image tags.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
 ### Added
 
 - Administrators can rename targets. The name is changed on the KVM itself, and
@@ -28,5 +30,6 @@ First release.
 - Power control for targets with outlets.
 - Container image for `linux/amd64` and `linux/arm64`, Docker Compose file.
 
-[Unreleased]: https://github.com/ThatOneKorean/kxgate/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ThatOneKorean/kxgate/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ThatOneKorean/kxgate/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ThatOneKorean/kxgate/releases/tag/v0.1.0
