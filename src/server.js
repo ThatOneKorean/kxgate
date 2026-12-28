@@ -20,6 +20,7 @@ import { Store } from './store.js';
 import { Users } from './users.js';
 import { KvmManager, probeKvm } from './kvms.js';
 import { ConsoleBridge } from './bridge.js';
+import { version, revision, versionString } from './version.js';
 
 const PUBLIC = path.join(config.root, 'public');
 const COOKIE = 'kxgate_session';
@@ -192,7 +193,10 @@ async function api(req, res, pathname) {
   // --- no sign-in needed
 
   if (route === 'GET /api/info') {
-    return send(res, 200, { setup: users.empty, user: s ? me(s) : null });
+    // The version is only shown to signed-in users, to avoid advertising it.
+    const info = { setup: users.empty, user: s ? me(s) : null };
+    if (s) info.version = { version, revision };
+    return send(res, 200, info);
   }
 
   if (route === 'POST /api/setup') {
@@ -390,7 +394,7 @@ server.on('upgrade', async (req, socket, head) => {
 });
 
 server.listen(config.listenPort, config.listenHost, () => {
-  log(`KXGate on ${useTls ? 'https' : 'http'}://${config.listenHost}:${server.address().port}`);
+  log(`KXGate ${versionString} on ${useTls ? 'https' : 'http'}://${config.listenHost}:${server.address().port}`);
   log(`data directory: ${config.dataDir}`);
   if (users.empty) log('no accounts yet: open the web UI to create the first administrator');
   for (const k of kvms.list) log(`  KVM ${k.id}: ${k.name} (${k.host}:${k.port})`);

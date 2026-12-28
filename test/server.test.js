@@ -23,7 +23,7 @@ before(async () => {
     let out = '';
     proc.stdout.on('data', (d) => {
       out += d;
-      const m = /KXGate on (http:\/\/[\d.]+:\d+)/.exec(out);
+      const m = /KXGate \S+(?: \(\w+\))? on (http:\/\/[\d.]+:\d+)/.exec(out);
       if (m) resolve(m[1]);
     });
     proc.on('exit', (c) => reject(new Error(`server exited (${c}): ${out}`)));
@@ -57,7 +57,10 @@ test('first run: setup creates the administrator once', async () => {
   assert.match(r.headers.get('set-cookie'), /HttpOnly; SameSite=Strict/);
   admin = r.cookie;
   assert.equal((await call('POST', '/api/setup', { body: { username: 'x', password: 'xxxxxxxxxx' } })).status, 409);
-  assert.deepEqual((await call('GET', '/api/info', { cookie: admin })).json.user, { username: 'admin', admin: true });
+  const info = (await call('GET', '/api/info', { cookie: admin })).json;
+  assert.deepEqual(info.user, { username: 'admin', admin: true });
+  assert.match(info.version.version, /^\d+\.\d+\.\d+/);
+  assert.equal((await call('GET', '/api/info')).json.version, undefined, 'version hidden before sign-in');
 });
 
 test('sign-in and sign-out', async () => {

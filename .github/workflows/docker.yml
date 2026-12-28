@@ -1,26 +1,60 @@
 name: Container image
 
+# Every push to main or development builds and publishes an image.
+# When main carries a package.json version that has no release yet, the
+# image also gets version tags, and a GitHub release + tag vX.Y.Z is created.
+
 on:
   push:
     branches: [main, development]
-    tags: ['v*.*.*']
   workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
   group: image-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false # never stop a release halfway
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/kxgate
 
 jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      release: ${{ steps.v.outputs.release }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        name: Work out the version
+        run: |
+          base=$(node -p "require('./package.json').version")
+          release=false
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            version="$base"
+            if ! git rev-parse -q --verify "refs/tags/v$base" >/dev/null; then release=true; fi
+          else
+            version="$base-dev.${GITHUB_SHA::7}"
+          fi
+          case "$version" in *-*) prerelease=true ;; *) prerelease=false ;; esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+          echo "Version $version (release: $release)" >> "$GITHUB_STEP_SUMMARY"
+
   image:
     name: Build and publish
+    needs: version
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-qemu-action@v3
@@ -35,22 +69,66 @@ jobs:
         with:
           images: ${{ env.IMAGE }}
           tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' && needs.version.outputs.prerelease == 'false' }}
             type=raw,value=dev,enable=${{ github.ref == 'refs/heads/development' }}
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=${{ needs.version.outputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=v${{ needs.version.outputs.version }},enable=${{ needs.version.outputs.release == 'true' }}
+            type=semver,pattern={{major}},value=v${{ needs.version.outputs.version }},enable=${{ needs.version.outputs.release == 'true' }}
             type=sha,prefix=sha-
           labels: |
             org.opencontainers.image.title=KXGate
-            org.opencontainers.image.description=Modern web console for Raritan KX II / Dominion LX KVM switches
+            org.opencontainers.image.version=${{ needs.version.outputs.version }}
       - uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
+          build-args: |
+            VERSION=${{ needs.version.outputs.version }}
+            REVISION=${{ github.sha }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           provenance: true
           sbom: true
+
+  release:
+    name: GitHub release
+    needs: [version, image]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release notes
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          IMAGE: ${{ env.IMAGE }}
+        run: |
+          # The CHANGELOG section for this version, without its heading.
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && (/^## \[/ || /^\[[^]]+\]: /) { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          cat >> notes.md <<NOTES
+
+          ### Container image
+
+          \`\`\`sh
+          docker pull $IMAGE:$VERSION
+          \`\`\`
+          NOTES
+          cat notes.md
+      - name: Create the release and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          flags=()
+          [ "$PRERELEASE" = true ] && flags+=(--prerelease)
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "KXGate $VERSION" \
+            --notes-file notes.md --generate-notes "${flags[@]}"

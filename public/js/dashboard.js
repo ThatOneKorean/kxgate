@@ -3,6 +3,7 @@ import { api, el, icon } from './api.js';
 const $ = (s) => document.querySelector(s);
 
 let me = null; // { username, admin }
+let about = null; // { version, revision }
 let kvmList = [];
 const statusCache = new Map(); // kvm id -> last status reply
 let current = null; // { kind: 'kvm', id } | { kind: 'settings' }
@@ -86,6 +87,7 @@ $('#logout-btn').addEventListener('click', async () => {
 
 async function startApp(user) {
   me = user;
+  about = (await api('/api/info').catch(() => ({}))).version ?? null;
   $('#me').textContent = user.username;
   showView('app');
   await loadKvms();
@@ -365,6 +367,7 @@ async function renderSettings() {
     sections.push(await userSettings());
   }
   sections.push(accountSettings());
+  sections.push(aboutSection());
   if (current?.kind === 'settings') $('#page').replaceChildren(el('div', { class: 'settings' }, sections));
 }
 
@@ -504,6 +507,18 @@ function accountSettings() {
     err,
   );
   return settingsSection('Your account', `Signed in as ${me.username}.`, null, form);
+}
+
+function aboutSection() {
+  const v = about ? `${about.version}${about.revision && !about.version.includes(about.revision) ? ` (${about.revision})` : ''}` : '…';
+  return el(
+    'p',
+    { class: 'about' },
+    `KXGate ${v} · `,
+    el('a', { href: 'https://github.com/ThatOneKorean/kxgate/releases', target: '_blank', rel: 'noopener' }, 'Releases'),
+    ' · ',
+    el('a', { href: 'https://github.com/ThatOneKorean/kxgate', target: '_blank', rel: 'noopener' }, 'Source'),
+  );
 }
 
 // ------------------------------------------------------------- KVM dialog

@@ -1112,3 +1112,12 @@ dialog#kvm-dialog {
 .settings {
   margin: 0 auto;
 }
+.about {
+  color: var(--faint);
+  font-size: 12.5px;
+  text-align: center;
+  margin: 0;
+}
+.about a {
+  color: var(--muted);
+}

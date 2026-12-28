@@ -101,9 +101,16 @@ To upgrade: `docker compose pull && docker compose up -d`.
 
 Images are built for `linux/amd64` and `linux/arm64`. Tags:
 
-- `latest`: the `main` branch
-- `dev`: the `development` branch
-- `1.2.3` and `1.2`: releases
+| Tag                 | What it is                                             |
+| ------------------- | ------------------------------------------------------ |
+| `latest`            | The newest release (the `main` branch)                 |
+| `1.2.3`, `1.2`, `1` | A specific release, or the newest release in that line |
+| `dev`               | The `development` branch: newest changes, less tested  |
+| `0.2.0-dev.ab12cd3` | One specific development build                         |
+| `sha-ab12cd3…`      | The build of one commit                                |
+
+For a server you don't want to change by surprise, pin a release line such as `0.1` or `1.2`
+instead of `latest`.
 
 ### From source
 
@@ -254,9 +261,27 @@ node tools/modes.js <host> <userFile> <passFile> <portName> <outDir>    # every 
 node tools/e2e.js http://localhost:8080 <user> <pass> <kvmId> <portName> out.png   # through KXGate
 ```
 
+**Releasing:** on `development`, bump the version with `npm version minor --no-git-tag-version`
+(or `patch` / `major`), and move the `Unreleased` notes in `CHANGELOG.md` under the new
+version. CI checks that `package.json`, `package-lock.json` and the changelog agree. Merging
+into `main` releases it.
+
 **Branches:** work happens on `development`. `main` is protected: changes reach it by pull
 request, and CI has to pass first (lint, tests on Node 22/24/26, dependency audit, Docker
 build and smoke test). Each push to `main` publishes `ghcr.io/thatonekorean/kxgate:latest`.
+
+## Versions and releases
+
+KXGate uses [semantic versioning](https://semver.org/). The version in `package.json` is
+the single source:
+
+- The running version is shown at the bottom of the **Settings** page and in the first
+  log line, e.g. `KXGate 0.1.0 (4f2c9e1)`. The part in brackets is the commit.
+- Images carry it as a tag and in the `org.opencontainers.image.version` label.
+  Development builds are versioned `X.Y.Z-dev.<commit>`.
+- When a new version reaches `main`, CI publishes the image tags, then creates the git tag
+  `vX.Y.Z` and a [GitHub release](https://github.com/ThatOneKorean/kxgate/releases) with
+  notes from [CHANGELOG.md](CHANGELOG.md). Release tags can't be moved or deleted.
 
 ## Security
 
