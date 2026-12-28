@@ -126,14 +126,20 @@ function decodeJsString(s) {
   return s.replace(/\\(.)/g, '$1');
 }
 
+/** Plain text from the device's HTML fragments (only ever shown as text). */
 function stripHtml(s) {
+  s = s.replace(/<br\s*\/?>/gi, '\n');
+  // Repeat until stable, so nested fragments like "<<b>b>" can't leave a tag behind.
+  for (let prev; prev !== s;) {
+    prev = s;
+    s = s.replace(/<[^<>]*>/g, '');
+  }
+  // Decode &amp; last, so "&amp;lt;" becomes "&lt;" rather than "<".
   return s
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]*>/g, '')
     .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
 }
 
 /**

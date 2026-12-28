@@ -174,7 +174,7 @@ async function refreshBackground() {
   for (const k of kvmList) {
     if (current?.kind === 'kvm' && current.id === k.id) continue;
     if (statusCache.get(k.id)?.authFailed) continue;
-    api(`/api/kvms/${k.id}/status`)
+    api(`/api/kvms/${encodeURIComponent(k.id)}/status`)
       .then((st) => {
         statusCache.set(k.id, st);
         updateTabDot(k.id);
@@ -243,7 +243,7 @@ function showKvm(id, retry = false) {
 
 async function refreshKvm(id, retry = false) {
   try {
-    const st = await api(`/api/kvms/${id}/status${retry ? '?retry=1' : ''}`);
+    const st = await api(`/api/kvms/${encodeURIComponent(id)}/status${retry ? '?retry=1' : ''}`);
     statusCache.set(id, st);
     updateTabDot(id);
     if (current?.kind === 'kvm' && current.id === id) renderKvmBody(kvmList.find((k) => k.id === id));
@@ -352,7 +352,9 @@ function power(k, p) {
     const op = dlg.returnValue;
     if (!['on', 'off', 'cycle'].includes(op)) return;
     if (op !== 'on' && !confirm(`Really power ${op === 'off' ? 'off' : 'cycle'} ${p.name}?`)) return;
-    await api(`/api/kvms/${k.id}/power`, { method: 'POST', body: { portId: p.id, op } }).catch((e) => flash(e.message, 'err'));
+    await api(`/api/kvms/${encodeURIComponent(k.id)}/power`, { method: 'POST', body: { portId: p.id, op } }).catch((e) =>
+      flash(e.message, 'err'),
+    );
   };
   dlg.showModal();
 }
@@ -429,7 +431,7 @@ function kvmSettings() {
 }
 
 async function moveKvm(k, dir) {
-  kvmList = (await api(`/api/kvms/${k.id}/move`, { method: 'POST', body: { dir } })).kvms;
+  kvmList = (await api(`/api/kvms/${encodeURIComponent(k.id)}/move`, { method: 'POST', body: { dir } })).kvms;
   renderTabs();
   renderSettings();
 }
@@ -640,7 +642,9 @@ $('#kvm-form').addEventListener('submit', async (e) => {
     certSha256: c.fingerprint,
   };
   try {
-    const r = kvmEdit ? await api(`/api/kvms/${kvmEdit.id}`, { method: 'PUT', body }) : await api('/api/kvms', { method: 'POST', body });
+    const r = kvmEdit
+      ? await api(`/api/kvms/${encodeURIComponent(kvmEdit.id)}`, { method: 'PUT', body })
+      : await api('/api/kvms', { method: 'POST', body });
     $('#kvm-dialog').close();
     statusCache.delete(r.kvm.id);
     await loadKvms();
@@ -663,7 +667,7 @@ $('#kvm-delete').addEventListener('click', async () => {
   const k = kvmEdit;
   if (!k || !confirm(`Delete ${k.name}? Open consoles on it will close.`)) return;
   try {
-    await api(`/api/kvms/${k.id}`, { method: 'DELETE' });
+    await api(`/api/kvms/${encodeURIComponent(k.id)}`, { method: 'DELETE' });
     $('#kvm-dialog').close();
     statusCache.delete(k.id);
     await loadKvms();

@@ -33,7 +33,7 @@ ws.onmessage = (ev) => {
       W = m.width;
       Ht = m.height;
       fb = new Uint32Array(W * Ht);
-      console.log(m.t, W, Ht);
+      console.log('%s %d %d', String(m.t), W, Ht);
     }
     return;
   }

@@ -1,4 +1,5 @@
 export async function api(path, { method = 'GET', body } = {}) {
+  if (!/^\/api\/[\w\-/.%?=&]*$/.test(path) || path.includes('..')) throw new Error(`refusing request to ${path}`);
   const res = await fetch(path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : {},

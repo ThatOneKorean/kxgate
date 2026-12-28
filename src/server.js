@@ -25,8 +25,13 @@ import { version, revision, versionString } from './version.js';
 const PUBLIC = path.join(config.root, 'public');
 const COOKIE = 'kxgate_session';
 
+// Control characters in logged values (e.g. a username typed at sign-in) could
+// forge extra log lines, so they are replaced.
+// eslint-disable-next-line no-control-regex -- matching control characters is the point
+const clean = (v) => (typeof v === 'string' ? v.replace(/[\x00-\x1f\x7f]/g, '?') : v);
+
 function log(...a) {
-  console.log(new Date().toISOString(), ...a);
+  console.log(new Date().toISOString(), ...a.map(clean));
 }
 
 const store = new Store(config.dataDir);

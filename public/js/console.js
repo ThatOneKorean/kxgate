@@ -218,7 +218,7 @@ function showOsd({ text, timeout }) {
   }
   o.textContent = text;
   o.hidden = false;
-  osdTimer = setTimeout(() => (o.hidden = true), timeout > 0 ? timeout : 3000);
+  osdTimer = setTimeout(() => (o.hidden = true), timeout > 0 ? Math.min(timeout, 30_000) : 3000);
 }
 
 function setLeds(l) {
