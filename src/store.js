@@ -29,16 +29,26 @@ export class Store {
       return k;
     }
     const f = this.#file('secret.key');
-    if (fs.existsSync(f)) return Buffer.from(fs.readFileSync(f, 'utf8').trim(), 'base64');
     const k = crypto.randomBytes(32);
-    fs.writeFileSync(f, k.toString('base64') + '\n', { mode: 0o600 });
-    return k;
+    try {
+      // 'wx' fails if the file exists, so two processes can't both create a key.
+      fs.writeFileSync(f, k.toString('base64') + '\n', { mode: 0o600, flag: 'wx' });
+      return k;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+    }
+    return Buffer.from(fs.readFileSync(f, 'utf8').trim(), 'base64');
   }
 
   read(name, fallback) {
-    const f = this.#file(name);
-    if (!fs.existsSync(f)) return structuredClone(fallback);
-    return JSON.parse(fs.readFileSync(f, 'utf8'));
+    let text;
+    try {
+      text = fs.readFileSync(this.#file(name), 'utf8');
+    } catch (e) {
+      if (e.code === 'ENOENT') return structuredClone(fallback);
+      throw e;
+    }
+    return JSON.parse(text);
   }
 
   write(name, value) {

@@ -218,7 +218,10 @@ function showOsd({ text, timeout }) {
   }
   o.textContent = text;
   o.hidden = false;
-  osdTimer = setTimeout(() => (o.hidden = true), timeout > 0 ? timeout : 3000);
+  // The KVM sends the duration; keep it within sensible bounds.
+  let ms = 3000;
+  if (typeof timeout === 'number' && timeout > 0 && timeout <= 30_000) ms = timeout;
+  osdTimer = setTimeout(() => (o.hidden = true), ms);
 }
 
 function setLeds(l) {

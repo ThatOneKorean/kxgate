@@ -8,6 +8,7 @@
 import https from 'node:https';
 import tls from 'node:tls';
 import { legacyTlsOptions, checkPin } from './tls.js';
+import { version } from '../version.js';
 
 /** HTTPS agent that verifies the pinned certificate on every new TLS connection. */
 class PinnedAgent extends https.Agent {
@@ -41,7 +42,7 @@ export class KxWebSession {
 
   request(path, { method = 'GET', body, headers = {}, timeout = this.timeout } = {}) {
     return new Promise((resolve, reject) => {
-      const h = { 'User-Agent': 'kxgate', ...headers };
+      const h = { 'User-Agent': `kxgate/${version}`, ...headers };
       if (this.sessionId) h.Cookie = `pp_session_id=${this.sessionId}`;
       if (body != null) {
         h['Content-Type'] = 'application/x-www-form-urlencoded';
@@ -125,14 +126,20 @@ function decodeJsString(s) {
   return s.replace(/\\(.)/g, '$1');
 }
 
+/** Plain text from the device's HTML fragments (only ever shown as text). */
 function stripHtml(s) {
+  s = s.replace(/<br\s*\/?>/gi, '\n');
+  // Repeat until stable, so nested fragments like "<<b>b>" can't leave a tag behind.
+  for (let prev; prev !== s;) {
+    prev = s;
+    s = s.replace(/<[^<>]*>/g, '');
+  }
+  // Decode &amp; last, so "&amp;lt;" becomes "&lt;" rather than "<".
   return s
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]*>/g, '')
     .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
 }
 
 /**

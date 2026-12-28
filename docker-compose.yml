@@ -1,0 +1,19 @@
+# KXGate with Docker Compose:  docker compose up -d
+# Then open http://<this host>:8080 and create the administrator account.
+services:
+  kxgate:
+    image: ghcr.io/thatonekorean/kxgate:latest
+    container_name: kxgate
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    volumes:
+      - kxgate-data:/app/data
+      # For built-in HTTPS, mount your certificate and set TLS_CERT / TLS_KEY below:
+      # - ./certs:/certs:ro
+    # environment:
+    #   TLS_CERT: /certs/cert.pem
+    #   TLS_KEY: /certs/key.pem
+
+volumes:
+  kxgate-data:
