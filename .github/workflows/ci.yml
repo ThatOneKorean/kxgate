@@ -80,6 +80,8 @@ jobs:
           curl -fsS -o /dev/null http://127.0.0.1:8080/
           docker exec kxgate test -w /app/data
           docker logs kxgate
+      - name: Validate docker-compose.yml
+        run: docker compose -f docker-compose.yml config -q
       - name: Lint Dockerfile
         uses: hadolint/hadolint-action@v3.1.0
         with:

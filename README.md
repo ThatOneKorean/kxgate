@@ -59,9 +59,45 @@ browser ──HTTPS / WSS──▶ KXGate ──TLS 1.0 · e-RIC RFB──▶ KX
 
 ```sh
 docker run -d --name kxgate --restart unless-stopped \
-  -p 8080:8080 -v kxgate-data:/app/data \
+  -p 8080:8080 \
+  -v kxgate-data:/app/data \
   ghcr.io/thatonekorean/kxgate:latest
 ```
+
+The `kxgate-data` volume holds the accounts, KVMs and encryption key, so they survive
+upgrades. To upgrade, pull the new image and recreate the container:
+
+```sh
+docker pull ghcr.io/thatonekorean/kxgate:latest
+docker rm -f kxgate   # the data volume is kept
+# then run the same docker run command again
+```
+
+### Docker Compose
+
+Save this as `docker-compose.yml` (it's also in the repository) and run `docker compose up -d`:
+
+```yaml
+services:
+  kxgate:
+    image: ghcr.io/thatonekorean/kxgate:latest
+    container_name: kxgate
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    volumes:
+      - kxgate-data:/app/data
+      # For built-in HTTPS, mount your certificate and set TLS_CERT / TLS_KEY below:
+      # - ./certs:/certs:ro
+    # environment:
+    #   TLS_CERT: /certs/cert.pem
+    #   TLS_KEY: /certs/key.pem
+
+volumes:
+  kxgate-data:
+```
+
+To upgrade: `docker compose pull && docker compose up -d`.
 
 Images are built for `linux/amd64` and `linux/arm64`. Tags:
 
