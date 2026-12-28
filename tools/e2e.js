@@ -30,10 +30,10 @@ ws.onmessage = (ev) => {
   if (typeof ev.data === 'string') {
     const m = JSON.parse(ev.data);
     if (m.t === 'ready' || m.t === 'resize') {
-      W = m.width;
-      Ht = m.height;
+      W = Number(m.width);
+      Ht = Number(m.height);
       fb = new Uint32Array(W * Ht);
-      console.log('%s %d %d', String(m.t), W, Ht);
+      console.log(m.t === 'ready' ? 'ready' : 'resize', W, Ht);
     }
     return;
   }
