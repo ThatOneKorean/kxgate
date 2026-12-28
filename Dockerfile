@@ -1,4 +1,4 @@
-FROM node:24-alpine
+FROM node:26-alpine
 
 # Set by CI: the exact build (e.g. 0.2.0 or 0.2.0-dev.ab12cd3) and its commit.
 ARG VERSION=""
