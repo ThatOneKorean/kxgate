@@ -1,0 +1,9 @@
+.git
+.github
+node_modules
+data
+certs
+config.json
+*.png
+test
+tools

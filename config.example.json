@@ -1,0 +1,7 @@
+{
+  "LISTEN_HOST": "0.0.0.0",
+  "LISTEN_PORT": 8080,
+  "TLS_CERT": "",
+  "TLS_KEY": "",
+  "DATA_DIR": "data"
+}

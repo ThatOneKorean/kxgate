@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Console · KXGate</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css" />
+    <script type="module" src="/js/console.js"></script>
+  </head>
+  <body class="console">
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24">
+        <rect x="2.5" y="6" width="19" height="12" rx="2" />
+        <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
+      </symbol>
+      <symbol id="i-mouse" viewBox="0 0 24 24">
+        <rect x="6" y="3" width="12" height="18" rx="6" />
+        <path d="M12 7v4" />
+      </symbol>
+      <symbol id="i-video" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="12" rx="2" />
+        <path d="M8 20h8M12 16v4" />
+      </symbol>
+      <symbol id="i-view" viewBox="0 0 24 24">
+        <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" />
+      </symbol>
+      <symbol id="i-cad" viewBox="0 0 24 24"><path d="M12 3v8M6.4 6.4a8 8 0 1 0 11.2 0" /></symbol>
+      <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24">
+        <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+        <circle cx="12" cy="13" r="3.5" />
+      </symbol>
+      <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v3h3M4 13a8 8 0 0 0 14.9 3M20 19v-3h-3" /></symbol>
+    </svg>
+
+    <div class="hot-edge" id="hot-edge"></div>
+    <header class="toolbar" id="toolbar">
+      <a class="btn" href="/" title="Back to targets"
+        ><svg class="icon"><use href="#i-back" /></svg
+      ></a>
+      <div class="title">
+        <span class="dot" id="conn-dot"></span>
+        <strong id="port-name">Console</strong>
+      </div>
+      <div class="sep"></div>
+      <button class="btn" id="cad-btn" title="Send Ctrl+Alt+Delete">
+        <svg class="icon"><use href="#i-cad" /></svg><span class="label">Ctrl+Alt+Del</span>
+      </button>
+      <button class="btn" data-menu="menu-keyboard" aria-expanded="false">
+        <svg class="icon"><use href="#i-keyboard" /></svg><span class="label">Keyboard</span>
+      </button>
+      <button class="btn" data-menu="menu-mouse" aria-expanded="false">
+        <svg class="icon"><use href="#i-mouse" /></svg><span class="label">Mouse</span>
+      </button>
+      <button class="btn" data-menu="menu-video" aria-expanded="false">
+        <svg class="icon"><use href="#i-video" /></svg><span class="label">Video</span>
+      </button>
+      <button class="btn" data-menu="menu-view" aria-expanded="false">
+        <svg class="icon"><use href="#i-view" /></svg><span class="label">View</span>
+      </button>
+      <div class="spacer"></div>
+      <div class="leds" title="Target keyboard LEDs">
+        <span class="led" id="led-num">NUM</span>
+        <span class="led" id="led-caps">CAPS</span>
+        <span class="led" id="led-scroll">SCRL</span>
+      </div>
+      <div class="metrics"><span id="m-res">—</span><span id="m-fps">0 fps</span><span id="m-kbps">0 kb/s</span></div>
+      <button class="btn" id="shot-btn" title="Save screenshot">
+        <svg class="icon"><use href="#i-camera" /></svg>
+      </button>
+      <button class="btn" id="full-btn" title="Fullscreen (captures system keys in Chrome/Edge)">
+        <svg class="icon"><use href="#i-full" /></svg>
+      </button>
+
+      <div class="menu" id="menu-keyboard" hidden>
+        <h4>Macros</h4>
+        <div id="macro-list"></div>
+        <hr />
+        <button class="item" id="type-btn">Type text…<span class="hint">paste</span></button>
+        <button class="item" id="release-btn">Release all keys</button>
+      </div>
+
+      <div class="menu" id="menu-mouse" hidden>
+        <button class="item" data-sync="normal">Synchronize mouse<span class="hint" id="sync-hint"></span></button>
+        <button class="item" data-sync="fast">Fast sync</button>
+        <hr />
+        <h4>Mode</h4>
+        <button class="item" data-mouse="absolute" role="menuitemradio">Absolute</button>
+        <button class="item" data-mouse="auto" role="menuitemradio">Intelligent</button>
+        <button class="item" data-mouse="direct" role="menuitemradio">Standard</button>
+        <hr />
+        <button class="item" id="lock-btn">Single cursor (pointer lock)<span class="hint">Esc exits</span></button>
+        <button class="item" id="cursor-btn" role="menuitemcheckbox" aria-checked="false">Hide local cursor</button>
+      </div>
+
+      <div class="menu" id="menu-video" hidden>
+        <h4>Quality</h4>
+        <div id="quality-list"></div>
+        <div class="row">
+          <label for="comp">Compression</label>
+          <input type="range" id="comp" min="0" max="9" step="1" value="0" />
+          <span class="val" id="comp-val">0</span>
+        </div>
+        <hr />
+        <button class="item" id="refresh-btn">Refresh screen</button>
+        <button class="item" id="autosense-btn">Auto-sense video</button>
+        <button class="item" id="calibrate-btn">Calibrate color</button>
+        <button class="item" id="adjust-btn">Adjust video…</button>
+      </div>
+
+      <div class="menu" id="menu-view" hidden>
+        <button class="item" data-scale="fit" role="menuitemradio">Fit to window</button>
+        <button class="item" data-scale="actual" role="menuitemradio">Actual size</button>
+        <hr />
+        <button class="item" id="smooth-btn" role="menuitemcheckbox" aria-checked="true">Smooth scaling</button>
+      </div>
+    </header>
+
+    <main class="stage fit" id="stage" tabindex="0">
+      <canvas id="screen" width="1024" height="768"></canvas>
+      <div class="osd" id="osd" hidden></div>
+      <div class="overlay" id="overlay">
+        <div class="box">
+          <div class="spinner" id="ov-spin"></div>
+          <h3 id="ov-title">Connecting…</h3>
+          <p id="ov-text">Opening a console session on the KVM.</p>
+          <div id="ov-actions" hidden>
+            <button class="btn primary" id="reconnect-btn">Reconnect</button>
+            <a class="btn" href="/">Back to targets</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="toast-host" id="toasts"></div>
+
+    <dialog id="type-dialog">
+      <form method="dialog">
+        <h3>Type text</h3>
+        <p>Typed on the target as keystrokes using a US keyboard layout.</p>
+        <textarea class="input" id="type-text" rows="6" spellcheck="false"></textarea>
+        <div class="actions">
+          <button class="btn" value="cancel">Cancel</button>
+          <button class="btn primary" value="type">Type</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="adjust-dialog">
+      <form method="dialog">
+        <h3>Video adjustment</h3>
+        <p>Changes apply immediately. Save keeps them for this video mode.</p>
+        <div id="adjust-rows"></div>
+        <div class="actions">
+          <button class="btn" value="reset">Reset mode</button>
+          <span class="spacer"></span>
+          <button class="btn" value="cancel">Cancel</button>
+          <button class="btn primary" value="save">Save</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

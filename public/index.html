@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KXGate</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css" />
+    <script type="module" src="/js/dashboard.js"></script>
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="i-monitor" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="12" rx="2" />
+        <path d="M8 20h8M12 16v4" />
+      </symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" /></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v3h3M4 13a8 8 0 0 0 14.9 3M20 19v-3h-3" /></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M6.4 6.4a8 8 0 1 0 11.2 0" /></symbol>
+      <symbol id="i-open" viewBox="0 0 24 24">
+        <path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+      </symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3" />
+        <path
+          d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
+        />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" /></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />
+        <path d="M9 12l2 2 4-4" />
+      </symbol>
+    </svg>
+
+    <!-- First run: create the administrator -->
+    <main id="view-setup" class="center-screen" hidden>
+      <form class="login-card" id="setup-form" autocomplete="on">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg class="icon"><use href="#i-monitor" /></svg>
+          </div>
+          <div>
+            <h1>Welcome to KXGate</h1>
+            <p>Create the administrator account</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="setup-username">Username</label>
+          <input class="input" id="setup-username" autocomplete="username" required value="admin" />
+        </div>
+        <div class="field">
+          <label for="setup-password">Password</label>
+          <input class="input" id="setup-password" type="password" autocomplete="new-password" required minlength="8" />
+        </div>
+        <div class="field">
+          <label for="setup-password2">Confirm password</label>
+          <input class="input" id="setup-password2" type="password" autocomplete="new-password" required minlength="8" />
+        </div>
+        <p class="hint-text">This account signs in to this web UI. You'll add your KVMs and their logins next.</p>
+        <button class="btn primary" type="submit" id="setup-btn">Create account</button>
+        <p class="error-text" id="setup-error" role="alert"></p>
+      </form>
+    </main>
+
+    <!-- Sign in -->
+    <main id="view-login" class="center-screen" hidden>
+      <form class="login-card" id="login-form" autocomplete="on">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg class="icon"><use href="#i-monitor" /></svg>
+          </div>
+          <div>
+            <h1>KXGate</h1>
+            <p>Sign in to continue</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="username">Username</label>
+          <input class="input" id="username" name="username" autocomplete="username" required autofocus />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" required />
+        </div>
+        <button class="btn primary" type="submit" id="login-btn">Sign in</button>
+        <p class="error-text" id="login-error" role="alert"></p>
+      </form>
+    </main>
+
+    <!-- App -->
+    <div id="view-app" hidden>
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg class="icon"><use href="#i-monitor" /></svg>
+          </div>
+          <h1>KXGate</h1>
+        </div>
+        <nav class="tabs" id="tabs" role="tablist" aria-label="KVMs"></nav>
+        <div class="spacer"></div>
+        <a class="tab tab-settings" id="settings-tab" href="#/settings" role="tab"
+          ><svg class="icon"><use href="#i-gear" /></svg><span class="label">Settings</span></a
+        >
+        <span class="user-chip"
+          ><svg class="icon"><use href="#i-user" /></svg><span id="me"></span
+        ></span>
+        <button class="btn ghost sm" id="logout-btn">
+          <svg class="icon"><use href="#i-logout" /></svg>Sign out
+        </button>
+      </header>
+      <main class="page" id="page"></main>
+    </div>
+
+    <!-- Add / edit KVM -->
+    <dialog id="kvm-dialog">
+      <form id="kvm-form" autocomplete="off">
+        <h3 id="kvm-dialog-title">Add KVM</h3>
+        <p>The gateway signs in to the KVM with this account for everyone who uses this web UI.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="kvm-name">Name</label>
+            <input class="input" id="kvm-name" placeholder="Rack A" />
+          </div>
+          <div class="field">
+            <label for="kvm-host">Host or IP address</label>
+            <input class="input" id="kvm-host" required placeholder="192.168.1.50" />
+          </div>
+          <div class="field">
+            <label for="kvm-username">KVM username</label>
+            <input class="input" id="kvm-username" required autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="kvm-password">KVM password</label>
+            <input class="input" id="kvm-password" type="password" autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="kvm-port">HTTPS port</label>
+            <input class="input" id="kvm-port" type="number" min="1" max="65535" value="443" />
+          </div>
+        </div>
+        <div class="cert-box" id="kvm-cert" hidden></div>
+        <p class="error-text" id="kvm-error" role="alert"></p>
+        <div class="actions">
+          <button class="btn danger" type="button" id="kvm-delete" hidden>Delete</button>
+          <div class="spacer"></div>
+          <button class="btn" type="button" id="kvm-cancel">Cancel</button>
+          <button class="btn primary" type="submit" id="kvm-save">Check certificate</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Add / edit user -->
+    <dialog id="user-dialog">
+      <form id="user-form" autocomplete="off">
+        <h3 id="user-dialog-title">Add user</h3>
+        <p id="user-dialog-text">An account for this web UI.</p>
+        <div class="field" id="user-name-field">
+          <label for="user-name">Username</label>
+          <input class="input" id="user-name" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="user-password" id="user-password-label">Password</label>
+          <input class="input" id="user-password" type="password" autocomplete="new-password" minlength="8" />
+        </div>
+        <label class="check"><input type="checkbox" id="user-admin" /> Administrator (can change settings, KVMs and users)</label>
+        <p class="error-text" id="user-error" role="alert"></p>
+        <div class="actions">
+          <button class="btn" type="button" id="user-cancel">Cancel</button>
+          <button class="btn primary" type="submit" id="user-save">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="power-dialog">
+      <form method="dialog">
+        <h3 id="power-title">Power</h3>
+        <p>Controls the power outlets associated with this target.</p>
+        <div class="actions">
+          <button class="btn" value="cancel">Cancel</button>
+          <button class="btn" value="off">Power off</button>
+          <button class="btn" value="cycle">Power cycle</button>
+          <button class="btn primary" value="on">Power on</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

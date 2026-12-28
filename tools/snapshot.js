@@ -1,0 +1,35 @@
+// Usage: node tools/snapshot.js <host> <userFile> <passFile> [portName] [out.png]
+import fs from 'node:fs';
+import { KxWebSession } from '../src/kx/web.js';
+import { KxConsole } from '../src/kx/rfb.js';
+import { encodePng } from './png.js';
+const [host, uf, pf, portName, out = 'snapshot.png'] = process.argv.slice(2);
+const web = new KxWebSession({ host });
+const sid = await web.login(fs.readFileSync(uf, 'utf8').trim(), fs.readFileSync(pf, 'utf8').trim());
+console.log('logged in');
+const st = await web.status();
+console.log(st.device);
+console.table(st.ports);
+const port = st.ports.find((p) => (portName ? p.name === portName : p.status === 1));
+console.log('connecting to', port);
+const c = new KxConsole({ host, sessionId: sid, portId: port.id });
+c.on('log', (m) => console.log('[kx]', m));
+c.on('message', (m) => console.log('[msg]', m));
+c.on('params', (p) => console.log('[params]', p));
+c.on('command', (k, v) => console.log('[cmd]', k, '=', v));
+c.on('osd', (o) => console.log('[osd]', o));
+c.on('notice', (n) => console.log('[notice]', n));
+c.on('close', (e) => console.log('[close]', e?.message));
+let frames = 0;
+c.on('frame', (d) => {
+  frames++;
+  if (frames <= 5) console.log('[frame]', d);
+});
+await c.connect();
+console.log('ready', c.width, c.height);
+await new Promise((r) => setTimeout(r, 4000));
+fs.writeFileSync(out, encodePng(c.fb, c.stride, c.width, c.height));
+console.log('frames', frames, 'wrote', out);
+c.close();
+await web.logout();
+process.exit(0);
