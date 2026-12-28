@@ -46,6 +46,9 @@ browser ──HTTPS / WSS──▶ KXGate ──TLS 1.0 · e-RIC RFB──▶ KX
   manual brightness, contrast, clock and phase, screenshots, and live fps and bandwidth.
 - **Several KVMs, one tab each.** You add KVMs on the Settings page. Each target shows its
   state: available, in use, offline or no CIM. Targets with outlets attached get power control.
+- **Rename targets.** Administrators can rename a target from its card. The new name is
+  saved on the KVM itself, so it also shows in the KVM's own interface. Ports with a
+  blade chassis, KVM switch, linked outlets or USB profiles are left to the KVM's own page.
 - **Its own accounts.** Administrators and users sign in to KXGate, and the KVM logins
   stay on the server, encrypted at rest.
 - **Security:** each KVM's certificate is pinned, pages run under a strict Content Security
@@ -218,6 +221,7 @@ Not implemented yet:
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | `src/kx/tls.js`                | Opt-in TLS 1.0 / `AES256-SHA` and certificate pinning, used only for connections to KVMs                             |
 | `src/kx/web.js`                | The KVM's web interface: sign-in, port status (parsed without `eval`), power, sign-out                               |
+| `src/kx/ports.js`              | Builds the KVM's port settings form to rename a target, and refuses ports whose settings it doesn't fully know       |
 | `src/kx/rfb.js`                | e-RIC RFB client: handshake, challenge/response auth, port selection, framebuffer updates, keyboard, mouse and video |
 | `src/kx/lrle.js`               | Decoder for Raritan's LRLE hardware encoding and the raw encoding                                                    |
 | `src/bridge.js`                | Connects one browser WebSocket to one KVM console. Sends changed areas as deflated RGB, paced by browser acks        |

@@ -9,6 +9,7 @@ import https from 'node:https';
 import tls from 'node:tls';
 import { legacyTlsOptions, checkPin } from './tls.js';
 import { version } from '../version.js';
+import { buildRenameForm, PortRenameError } from './ports.js';
 
 /** HTTPS agent that verifies the pinned certificate on every new TLS connection. */
 class PinnedAgent extends https.Agent {
@@ -110,6 +111,34 @@ export class KxWebSession {
     return this.request(`/webs_cron.asp?${q}`);
   }
 
+  /**
+   * Rename a port (target) on the KVM, as Device Settings > Port Configuration
+   * does. `port` is an entry from status().ports. Resolves once the KVM reports
+   * the new name.
+   */
+  async renamePort(port, name) {
+    if (!port.renamable) throw new PortRenameError('The KVM only allows renaming ports with a target (CIM) attached');
+    const q = new URLSearchParams({ pnumber: String(port.number), _port_id: port.id, _port_subtype: port.type });
+    const page = await this.request(`/port_edit.asp?${q}`);
+    if (page.status !== 200) throw new Error(`KVM returned HTTP ${page.status} for the port settings page`);
+    const body = buildRenameForm(page.body, port, name);
+    const res = await this.request('/port_edit.asp', {
+      method: 'POST',
+      body,
+      headers: { Referer: `https://${this.host}/port_edit.asp?${q}` },
+    });
+    const st = await this.status();
+    const now = st.ports.find((p) => p.id === port.id);
+    if (now?.name !== name) {
+      const msg = /response_msg_begin(.*?)response_msg_end/s
+        .exec(res.body)?.[1]
+        ?.replace(/<[^>]*>/g, ' ')
+        .trim();
+      throw new Error(msg || `The KVM did not accept the new name (HTTP ${res.status})`);
+    }
+    return now;
+  }
+
   async logout() {
     if (!this.sessionId) return;
     try {
@@ -189,6 +218,9 @@ export function parseCron(body) {
         serial: p.SerialNo,
         outlets: p.AssociatedOutlets,
         connected: p.Status === 1 && p.PortType !== 'Not Available',
+        connection: p.Connection ?? '',
+        // The KVM's own port settings only allow editing ports with a CIM attached.
+        renamable: p.Status !== 0 && p.PortType !== 'TierDevice' && p.PortType !== 'Not Available',
       })),
   };
 }

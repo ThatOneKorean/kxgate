@@ -6,6 +6,11 @@ released automatically as a GitHub release and as container image tags.
 
 ## [Unreleased]
 
+### Added
+
+- Administrators can rename targets. The name is changed on the KVM itself, and
+  KXGate refuses ports whose settings it can't resend unchanged.
+
 ## [0.1.0] - 2026-12-28
 
 First release.
